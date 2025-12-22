@@ -26,36 +26,41 @@ function Signup() {
   };
 
   return (
-    <div className="auth-container">
-      <h2>Create Account</h2>
+    <div className="glass-card animate-slide-up" style={{ maxWidth: '400px', margin: '10vh auto', padding: '2.5rem' }}>
+      <h2 style={{ textAlign: 'center', marginBottom: '2rem' }} className="text-gradient">Create Account</h2>
 
-      <input
-        type="text"
-        placeholder="Full Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <input
+          type="text"
+          placeholder="Full Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={{ padding: '1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}
+        />
 
-      <input
-        type="email"
-        placeholder="Email Address"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <input
+          type="email"
+          placeholder="Email Address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ padding: '1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}
+        />
 
-      <input
-        type="password"
-        placeholder="Choose Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+        <input
+          type="password"
+          placeholder="Choose Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          style={{ padding: '1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}
+        />
+      </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p style={{ color: '#ef4444', marginTop: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>{error}</p>}
 
-      <button onClick={handleSignup}>Sign Up</button>
+      <button onClick={handleSignup} className="btn-primary" style={{ width: '100%', marginTop: '2rem', padding: '1rem' }}>Sign Up</button>
 
-      <p>
-        Already have an account? <Link to="/">Login</Link>
+      <p style={{ marginTop: '1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+        Already have an account? <Link to="/" style={{ color: 'var(--primary-color)', fontWeight: '600' }}>Login</Link>
       </p>
     </div>
   );

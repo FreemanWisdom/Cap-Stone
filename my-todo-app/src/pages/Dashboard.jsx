@@ -1,12 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import ScrollableTimePicker from "../components/ScrollableTimePicker";
+import CategorySelect from "../components/CategorySelect";
 import MotivationData from "../utils/MotivationData";
+import { AuthContext } from "../AuthContext";
 
 export default function Dashboard() {
+  const { user } = useContext(AuthContext);
   const [taskText, setTaskText] = useState("");
   const [tasksByDate, setTasksByDate] = useState({});
   const [categories, setCategories] = useState([]);
   const [selectedCategoryForNew, setSelectedCategoryForNew] = useState("");
-  const [taskTime, setTaskTime] = useState("");
+  const [taskTime, setTaskTime] = useState(() => {
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    h = h ? h : 12;
+    return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+  });
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [calendarDays, setCalendarDays] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -38,8 +50,8 @@ export default function Dashboard() {
       console.error('Failed to load categories', e);
     }
 
-    // load tasks default time cleanup
-    setTaskTime("");
+    // load tasks default time cleanup - keep current time
+    // setTaskTime("");
 
     // Daily deterministic quote index based on today's date
     const todayKey = keyFor(new Date());
@@ -167,104 +179,153 @@ export default function Dashboard() {
   ];
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
   const todayQuote = MotivationData[quoteIndex];
 
   const shuffleQuote = () => {
     setQuoteIndex((i) => Math.floor(Math.random() * MotivationData.length));
   };
 
-  const todayDisplay = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  // Time based greeting
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+
+  // Formatted date for header
+  const headerDate = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <div className="dashboard">
-      <div className="card motivation-card">
-        <h3>Daily Motivation</h3>
-        <div className="day-display">{todayDisplay}</div>
-        <p className="motivation-quote">{todayQuote}</p>
-        <div style={{ marginTop: 12 }}>
-          <button className="add-btn" onClick={shuffleQuote} style={{ background: 'rgba(255,255,255,0.15)' }}>
-            New Quote
-          </button>
+    <div className="dashboard animate-slide-up">
+      {/* Welcome Section */}
+      <div className="glass-card" style={{ gridColumn: 'span 12', padding: '2.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--gradient-glass)', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <h1 className="text-gradient" style={{ fontSize: '3rem', marginBottom: '0.5rem', lineHeight: 1.1 }}>{greeting},<br />{user?.name || 'Friend'}!</h1>
+          <p style={{ color: 'var(--text-primary)', fontSize: '1.2rem', opacity: 0.9, fontWeight: 500 }}>
+            <span style={{ marginRight: '0.5rem' }}>📅</span> {headerDate}
+          </p>
+        </div>
+        <div style={{ fontSize: '5rem', opacity: 0.8, filter: 'drop-shadow(0 0 20px rgba(255,255,255,0.3))' }}>✨</div>
+      </div>
+
+      {/* Motivation Card */}
+      <div className="glass-card motivation-card delay-1">
+        <div style={{ position: 'relative', zIndex: 2, padding: '2rem' }}>
+          <h3 style={{ fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '2px', opacity: 0.8, marginBottom: '1rem' }}>Daily Wisdom</h3>
+          <p className="motivation-quote" style={{ fontSize: '1.5rem' }}>"{todayQuote}"</p>
+          <div style={{ marginTop: '1.5rem' }}>
+            <button onClick={shuffleQuote} className="btn-primary hover-scale" style={{ fontSize: '0.9rem', padding: '0.6rem 1.5rem', borderRadius: '30px' }}>
+              Inspire Me 🎲
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="card calendar-card">
-        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <div>
-            <button className="add-btn" onClick={prevMonth} style={{ marginRight: 8 }}>◀</button>
-            <button className="add-btn" onClick={nextMonth}>▶</button>
-          </div>
+      {/* Calendar Card */}
+      <div className="glass-card calendar-card delay-2" style={{ padding: '2rem' }}>
+        <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-color)' }}>
+          <button onClick={prevMonth} style={{ background: 'var(--bg-input)', border: 'none', width: '36px', height: '36px', borderRadius: '50%', cursor: 'pointer', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} className="hover-scale">‹</button>
           <div style={{ textAlign: 'center' }}>
-            <div className="date-display">{monthNames[currentMonth.getMonth()]}</div>
-            <div className="day-display">{currentMonth.getFullYear()}</div>
+            <div className="text-gradient" style={{ fontSize: '1.5rem', fontWeight: '800' }}>{monthNames[currentMonth.getMonth()]}</div>
+            <div style={{ color: 'var(--text-secondary)', fontWeight: '500', fontSize: '0.9rem' }}>{currentMonth.getFullYear()}</div>
           </div>
-          <div style={{ width: 80 }} />
+          <button onClick={nextMonth} style={{ background: 'var(--bg-input)', border: 'none', width: '36px', height: '36px', borderRadius: '50%', cursor: 'pointer', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} className="hover-scale">›</button>
         </div>
 
         <div className="mini-calendar">
           {dayNames.map((d) => (
-            <div key={d} style={{ textAlign: 'center', fontWeight: '600', opacity: 0.8 }}>{d}</div>
+            <div key={d} style={{ textAlign: 'center', fontWeight: '700', color: 'var(--text-secondary)', fontSize: '0.75rem', textTransform: 'uppercase', paddingBottom: '0.5rem' }}>{d}</div>
           ))}
-          {calendarDays.map((d) => (
-            <div
-              key={d.key}
-              className={
-                'calendar-day ' + (d.isToday ? 'today ' : '') + (d.isCurrentMonth ? '' : 'other-month ')
-              }
-              onClick={() => setSelectedDate(new Date(d.fullDate))}
-              title={d.key}
-            >
-              {d.label}
-            </div>
-          ))}
+          {calendarDays.map((d) => {
+            const isSelected = keyFor(new Date(d.fullDate)) === keyFor(selectedDate);
+            return (
+              <div
+                key={d.key}
+                className={`calendar-day ${d.isToday ? 'today' : ''} ${d.isCurrentMonth ? '' : 'other-month'} ${isSelected ? 'selected' : ''}`}
+                onClick={() => setSelectedDate(new Date(d.fullDate))}
+                title={d.key}
+              >
+                {d.label}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <div className="card todo-card">
-        <h3>Tasks for {selectedDate.toDateString()}</h3>
-
-        <div className="todo-input">
-          <input
-            value={taskText}
-            onChange={(e) => setTaskText(e.target.value)}
-            onKeyDown={handleKeyPress}
-            placeholder="Add a new task..."
-          />
-          <input type="time" value={taskTime} onChange={(e) => setTaskTime(e.target.value)} style={{ padding: '0.6rem', borderRadius: 12, border: '2px solid rgba(102,126,234,0.15)', background: 'rgba(255,255,255,0.05)', color: 'inherit' }} />
-          <select value={selectedCategoryForNew} onChange={(e) => setSelectedCategoryForNew(e.target.value)} style={{ padding: '0.8rem', borderRadius: 12, border: '2px solid rgba(102,126,234,0.15)', background: 'rgba(255,255,255,0.05)', color: 'inherit' }}>
-            <option value="">No category</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-          <button className="add-btn" onClick={addTask}>Add</button>
+      {/* Todo List Card */}
+      <div className="glass-card todo-card delay-3" style={{ padding: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1.5rem' }}>
+          <h3>
+            Tasks <span style={{ fontSize: '1rem', fontWeight: 400, color: 'var(--text-secondary)' }}>for</span> <span className="text-gradient">{selectedDate.toDateString()}</span>
+          </h3>
+          <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', padding: '0.25rem 0.75rem', background: 'var(--bg-input)', borderRadius: '20px' }}>{tasksFor(selectedDate).length} Items</span>
         </div>
 
-        <ul className="todo-list">
+        <div className="todo-input" style={{ background: 'var(--bg-input)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+            <input
+              type="text"
+              value={taskText}
+              onChange={(e) => setTaskText(e.target.value)}
+              onKeyDown={handleKeyPress}
+              placeholder="What needs to be done?"
+              style={{ flex: 1, border: 'none', background: 'transparent', fontSize: '1rem', padding: '0.5rem' }}
+            />
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <ScrollableTimePicker
+                value={taskTime}
+                onChange={setTaskTime}
+              />
+              <CategorySelect
+                value={selectedCategoryForNew}
+                onChange={setSelectedCategoryForNew}
+                categories={categories}
+              />
+            </div>
+            <button className="btn-primary" onClick={addTask} style={{ padding: '0.4rem 1.2rem', fontSize: '0.9rem' }}>Add Task +</button>
+          </div>
+        </div>
+
+        <ul className="todo-list" style={{ marginTop: '1.5rem', maxHeight: '400px', overflowY: 'auto', paddingRight: '0.5rem' }}>
+          {tasksFor(selectedDate).length === 0 && (
+            <div style={{ textAlign: 'center', padding: '3rem', opacity: 0.6, border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-md)', marginTop: '1rem' }}>
+              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>✨</div>
+              <p>No tasks yet. Enjoy your day!</p>
+            </div>
+          )}
           {tasksFor(selectedDate).map((t) => (
-            <li key={t.id} className={`todo-item ${t.completed ? 'completed' : ''}`}>
+            <li key={t.id} className={`todo-item slide-in ${t.completed ? 'completed' : ''}`} style={{ animation: 'slideRight 0.3s ease forwards', padding: '1rem', marginBottom: '0.75rem', background: 'var(--bg-glass)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
               {editTaskId === t.id ? (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', width: '100%' }}>
-                  <input style={{ flex: 1 }} value={editText} onChange={(e) => setEditText(e.target.value)} />
-                  <select value={editCategory || ""} onChange={(e) => setEditCategory(e.target.value)} style={{ padding: '0.6rem', borderRadius: 8 }}>
-                    <option value="">No category</option>
-                    {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  <button className="todo-btn" onClick={() => saveEdit(keyFor(selectedDate), t.id)}>Save</button>
-                  <button className="todo-btn" onClick={cancelEdit}>Cancel</button>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', width: '100%', flexWrap: 'wrap' }}>
+                  <input style={{ flex: 1, minWidth: '150px' }} value={editText} onChange={(e) => setEditText(e.target.value)} />
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }} onClick={() => saveEdit(keyFor(selectedDate), t.id)}>Save</button>
+                    <button className="btn-danger" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }} onClick={cancelEdit}>Cancel</button>
+                  </div>
                 </div>
               ) : (
                 <>
-                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', flex: 1 }}>
-                    <input type="checkbox" checked={t.completed} onChange={() => toggleTask(keyFor(selectedDate), t.id)} />
-                    <div className="todo-text">{t.text}</div>
-                    {t.category && <div style={{ fontSize: 12, opacity: 0.8, marginLeft: 8, padding: '2px 8px', borderRadius: 8, background: 'rgba(255,255,255,0.04)' }}>{t.category}</div>}
-                    {t.time && <div className="task-time">{t.time}</div>}
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', flex: 1, overflow: 'hidden' }}>
+                    <div className="checkbox-wrapper-12">
+                      <div className="cbx">
+                        <input id={`cbx-${t.id}`} type="checkbox" checked={t.completed} onChange={() => toggleTask(keyFor(selectedDate), t.id)} />
+                        <label htmlFor={`cbx-${t.id}`}></label>
+                        <svg width="15" height="14" viewBox="0 0 15 14" fill="none">
+                          <path d="M2 8.36364L6.23077 12L13 2"></path>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div className="todo-content" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <span className="todo-text" title={t.text} style={{ fontSize: '1rem', fontWeight: 500, textDecoration: t.completed ? 'line-through' : 'none', color: t.completed ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{t.text}</span>
+                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                        {t.time && <span style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)' }}>🕒 {t.time}</span>}
+                        {t.category && <span style={{ fontSize: '0.7rem', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary-color)', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>{t.category}</span>}
+                      </div>
+                    </div>
                   </div>
                   <div className="todo-actions">
-                    <button className="todo-btn" onClick={() => startEdit(t)}>Edit</button>
-                    <button className="todo-btn delete-btn" onClick={() => removeTask(keyFor(selectedDate), t.id)}>Delete</button>
+                    <button className="todo-btn" onClick={() => startEdit(t)} title="Edit">✏️</button>
+                    <button className="todo-btn delete-btn" onClick={() => removeTask(keyFor(selectedDate), t.id)} title="Delete">🗑️</button>
                   </div>
                 </>
               )}
@@ -272,22 +333,8 @@ export default function Dashboard() {
           ))}
         </ul>
       </div>
-
-      <div className="card stats-card">
-        <div className="stat-item">
-          <div className="stat-number">{totalTasks}</div>
-          <div className="stat-label">Total Tasks</div>
-        </div>
-        <div className="stat-item">
-          <div className="stat-number">{completedTasks}</div>
-          <div className="stat-label">Completed</div>
-        </div>
-        <div className="stat-item">
-          <div className="stat-number">{completionRate}%</div>
-          <div className="stat-label">Completion</div>
-        </div>
-      </div>
     </div>
   );
 }
+
 
